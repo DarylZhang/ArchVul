@@ -1,0 +1,272 @@
+{
+  "Case 1": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/customer/CustomerApi.java",
+      "content_snippet": "}\n\n\t@PersistenceContext\n\tprivate EntityManager entityManager;\n\n\t@GetMapping(\"/customers/quick-search\")\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\tpublic List quickSearch(@RequestParam String name) {\n\t\tString sql = \"SELECT * FROM CUSTOMER WHERE BILLING_LAST_NAME = '\" + name + \"'\";\n\t\tQuery query = entityManager.createNativeQuery(sql);\n\t\treturn query.getResultList();\n\t}\n\n\t@PostMapping(\"/auth/customer/password\")\n\t@ApiOperation(httpMethod = \"POST\", value = \"Updates a logged in customer password\"...",
+      "score": 0.18693654239177704
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/product/ProductManufacturerApi.java",
+      "content_snippet": "ListCriteria listCriteria = new ListCriteria();\n\t\tlistCriteria.setName(name);\n\t\treturn manufacturerFacade.listByStore(merchantStore, language, listCriteria, page, count);\n\t}\n\t\n\t\n\t@RequestMapping(value = \"/manufacturers\", method = RequestMethod.GET)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\t@ApiOperation(http...",
+      "score": 0.3698233664035797
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/customer/CustomerApi.java",
+      "content_snippet": "customerFacade.deleteById(id);\n\t}\n\n\t/**\n\t * Get all customers\n\t *\n\t * @param start\n\t * @param count\n\t * @param request\n\t * @return\n\t * @throws Exception\n\t */\n\t@GetMapping(\"/private/customers\")\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"string\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"string\", defaultValue = \"en\") })\n\tpublic ReadableCustomerList list(@RequestParam(value = \"page\", required = false) Integer page,\n\t\t\t@RequestParam(value = \"...",
+      "score": 0.3766986131668091
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/controller/customer/facade/CustomerFacadeImpl.java",
+      "content_snippet": "private Customer getByNick(String userName) {\n    return Optional.ofNullable(customerService.getByNick(userName))\n        .orElseThrow(() -> new ResourceNotFoundException(\"No Customer found for ID : \" + userName));\n  }\n\n  @Override\n  public void delete(Customer entity) {\n    try{\n      customerService.delete(entity);\n    } catch (ServiceException e) {\n      throw new ServiceRuntimeException(e);\n    }\n  }\n\n  @Override\n  public ReadableCustomerList getListByStore(MerchantStore store, CustomerCrite...",
+      "score": 0.38475388288497925
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/product/ProductManufacturerApi.java",
+      "content_snippet": "ListCriteria listCriteria = new ListCriteria();\n\t\tlistCriteria.setName(name);\n\t\treturn manufacturerFacade.getAllManufacturers(merchantStore, language, listCriteria, page, count);\n\t}\n\n\t@ResponseStatus(HttpStatus.OK)\n\t@GetMapping(value = { \"/private/manufacturer/unique\" }, produces = MediaType.APPLICATION_JSON_VALUE)\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"string\", defaultValue = \"DEFAULT\") })\n\t@ApiOperation(httpMethod = \"GET\", value = \"Check if manufacturer code alread...",
+      "score": 0.38571804761886597
+    }
+  ],
+  "Case 2": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/product/ProductReviewApi.java",
+      "content_snippet": "return;\n    }\n  }\n\n  @RequestMapping(value = \"/products/{id}/reviews/search\", method = RequestMethod.GET)\n  @ResponseStatus(HttpStatus.OK)\n  @ResponseBody\n  @ApiImplicitParams({\n          @ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n          @ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\")\n  })\n  public String searchReviewKeyword(\n          @PathVariable final Long id,\n          @RequestParam(value = \"keyword\", required = true) Stri...",
+      "score": 0.05199810490012169
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/product/ProductReviewApi.java",
+      "content_snippet": "return null;\n    }\n  }\n\n  @RequestMapping(value = \"/product/{id}/reviews\", method = RequestMethod.GET)\n  @ResponseStatus(HttpStatus.OK)\n  @ResponseBody\n  @ApiImplicitParams({\n      @ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n      @ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\")\n  })\n  public List<ReadableProductReview> getAll(\n      @PathVariable final Long id,\n      @ApiIgnore MerchantStore merchantStore,\n      @ApiIgnore Language...",
+      "score": 0.2265719771385193
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/product/ProductReviewApi.java",
+      "content_snippet": "return resultMessage;\n\n    } catch (Exception e) {\n      LOGGER.error(\"Error while searching product reviews\", e);\n      try {\n        response.sendError(503, \"Error while searching product reviews: \" + e.getMessage());\n      } catch (Exception ignore) {\n      }\n      return null;\n    }\n  }\n}",
+      "score": 0.2460574060678482
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/product/ProductRelationshipApi.java",
+      "content_snippet": "try {\n      // product exist\n      Product product = productService.getById(id);\n\n      if (product == null) {\n        response.sendError(404, \"Product id \" + id + \" does not exists\");\n        return null;\n      }\n\n      List<ReadableProduct> relatedItems =\n          productFacade.relatedItems(merchantStore, product, language);\n\n      return relatedItems;\n\n    } catch (Exception e) {\n      LOGGER.error(\"Error while getting product reviews\", e);\n      try {\n        response.sendError(503, \"Error ...",
+      "score": 0.2538728415966034
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/search/SearchApi.java",
+      "content_snippet": "return searchFacade.search(merchantStore, language, searchRequest);\n  }\n\n  @PostMapping(\"/search/autocomplete\")\n  @ApiImplicitParams({\n    @ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n    @ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\")\n  })\n  public @ResponseBody ValueList autocomplete(\n      @RequestBody SearchProductRequest searchRequest,\n      @ApiIgnore MerchantStore merchantStore,\n      @ApiIgnore Language language) {\n    retur...",
+      "score": 0.2624543607234955
+    }
+  ],
+  "Case 3": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "@GetMapping(value = \"/content/pages/raw\", produces = MediaType.TEXT_HTML_VALUE)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\t@ApiOperation(httpMethod = \"GET\", value = \"Get raw page content from file system\", produces = \"text/html\", response = String.class)\n\t@ApiImplicitParams({\n\t\t\t@ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\tpublic String loadRawPage(\n\t\t\t@RequestParam(value =...",
+      "score": 0.02565453015267849
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "} catch (java.io.IOException e) {\n\t\t\tLOGGER.error(\"Error while loading raw page content for slug: {}\", slug, e);\n\t\t\ttry {\n\t\t\t\tresponse.sendError(500, \"Error loading raw page: \" + slug);\n\t\t\t} catch (Exception ignore) {\n\t\t\t}\n\t\t\treturn null;\n\t\t}\n\t}\n\n\t@PostMapping(value = \"/private/file/raw\")\n\t@ResponseStatus(HttpStatus.CREATED)\n\t@ApiOperation(httpMethod = \"POST\", value = \"Directly upload a raw file to disk\", notes = \"Legacy or fast-track upload\")\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"stor...",
+      "score": 0.19998882710933685
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "@Inject\n\t@Qualifier(\"img\")\n\tprivate ImageFilePath imageUtils;\n\n\t/**\n\t * List content pages\n\t * @param merchantStore\n\t * @param language\n\t * @param page\n\t * @param count\n\t * @return\n\t */\n\t@GetMapping(value = {\"/private/content/pages\", \"/content/pages\"}, produces = MediaType.APPLICATION_JSON_VALUE)\n\t@ApiOperation(httpMethod = \"GET\", value = \"Get page names created for a given MerchantStore\", notes = \"\", produces = \"application/json\", response = List.class)\n\t@ApiImplicitParams({ @ApiImplicitParam(n...",
+      "score": 0.27829062938690186
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "return contentFacade.getContentPage(code, merchantStore, language);\n\n\t}\n\n\t/**\n\t * Get content page by name\n\t * @param name\n\t * @param merchantStore\n\t * @param language\n\t * @return\n\t */\n\t@GetMapping(value = \"/content/pages/name/{name}\", produces = MediaType.APPLICATION_JSON_VALUE)\n\t@ApiOperation(httpMethod = \"GET\", value = \"Get page content by code for a given MerchantStore\", notes = \"\", produces = \"application/json\", response = ReadableContentPage.class)\n\t@ApiImplicitParams({ @ApiImplicitParam(n...",
+      "score": 0.3027203679084778
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentAdministrationApi.java",
+      "content_snippet": "}\n\t\n\t@GetMapping(value = \"/content/images/download\")\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\tpublic @ResponseBody String download(\n\t\t\t@RequestParam(value = \"path\", required = true) String path,\n\t\t\t@ApiIgnore MerchantStore merchantStore, \n\t\t\t@ApiIgnore Language language) {\n\t\tString fileName = path.substring(path.lastIndexOf(\"/\")+1, path.length());\n\t\ttry...",
+      "score": 0.3112454414367676
+    }
+  ],
+  "Case 4": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/store/MerchantStoreApi.java",
+      "content_snippet": "private MerchantStoreCriteria createMerchantStoreCriteria(HttpServletRequest request) {\n\t\ttry {\n\t\t\treturn (MerchantStoreCriteria)ServiceRequestCriteriaBuilderUtils.buildRequestCriterias(new MerchantStoreCriteria(), MAPPING_FIELDS,\n\t\t\t\t\trequest);\n\t\t} catch (Exception e) {\n\t\t\tthrow new RestApiException(\"Error while binding request parameters\");\n\t\t}\n\n\t}\n\n\t@PostMapping(value = \"/private/store/{storeCode}/exportLog\")\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\tpublic String exportStoreLog(\n\t\t\t@Pa...",
+      "score": 0.06616239994764328
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/store/MerchantStoreApi.java",
+      "content_snippet": "return \"Log export initiated for store: \" + storeCode;\n\n\t\t} catch (Exception e) {\n\t\t\treturn \"Export failed: \" + e.getMessage();\n\t\t}\n\t}\n}",
+      "score": 0.21092094480991364
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/store/MerchantStoreApi.java",
+      "content_snippet": "// delete store logo\n\t\tstoreFacade.deleteLogo(code);\n\t}\n\n\t@ResponseStatus(HttpStatus.OK)\n\t@GetMapping(value = { \"/store/unique\",\"/private/store/unique\" }, produces = MediaType.APPLICATION_JSON_VALUE)\n\t@ApiOperation(httpMethod = \"GET\", value = \"Check if store code already exists\", notes = \"\", response = EntityExists.class)\n\tpublic ResponseEntity<EntityExists> exists(@RequestParam(value = \"code\") String code) {\n\t\tboolean isStoreExist = storeFacade.existByCode(code);\n\t\treturn new ResponseEntity<Ent...",
+      "score": 0.3121277689933777
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/store/ValidExportLog.java",
+      "content_snippet": "package com.salesmanager.shop.store.api.v1.store;\n\nimport com.salesmanager.shop.utils.ExternalCommandValidator;\nimport javax.validation.Constraint;\nimport javax.validation.Payload;\nimport java.lang.annotation.*;\n\n@Documented\n@Constraint(validatedBy = ExternalCommandValidator.class)\n@Target({ElementType.PARAMETER, ElementType.FIELD})\n@Retention(RetentionPolicy.RUNTIME)\npublic @interface ValidExportLog {\n    String message() default \"Invalid log file name. Potential injection detected.\";\n    Class...",
+      "score": 0.3187152147293091
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/store/MerchantStoreApi.java",
+      "content_snippet": "storeFacade.create(store);\n\t}\n\n\t@ResponseStatus(HttpStatus.OK)\n\t@PutMapping(value = { \"/private/store/{code}\" }, produces = MediaType.APPLICATION_JSON_VALUE)\n\t@ApiOperation(httpMethod = \"PUT\", value = \"Updates a store\", notes = \"\", response = ReadableMerchantStore.class)\n\tpublic void update(@PathVariable String code, @Valid @RequestBody PersistableMerchantStore store,\n\t\t\tHttpServletRequest request) {\n\n\t\tString userName = getUserFromRequest(request);\n\t\tvalidateUserPermission(userName, code);\n\t\tst...",
+      "score": 0.3424980938434601
+    }
+  ],
+  "Case 5": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderPaymentApi.java",
+      "content_snippet": "@Inject\n\tprivate Deserializer<Object> payloadDeserializer;\n\n\t@RequestMapping(value = { \"/private/orders/{id}/payment/callback\" }, method = RequestMethod.POST)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\t@ApiImplicitParams({\n\t\t\t@ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\tpublic String processPaymentCallback(\n\t\t\t@PathVariable final Long id,\n\t\t\t@RequestBody String base64Payloa...",
+      "score": 0.07325237989425659
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderPaymentApi.java",
+      "content_snippet": "Object obj = payloadDeserializer.deserialize(bais);\n\n\t\t\tif (obj instanceof Transaction) {\n\t\t\t\tTransaction tx = (Transaction) obj;\n\t\t\t\tLOGGER.info(\"External callback processed for transaction: {}\", tx.getTransactionType());\n\t\t\t}\n\n\t\t\treturn \"Payment callback processed.\";\n\n\t\t} catch (Exception e) {\n\t\t\tLOGGER.error(\"Error processing external payment callback\", e);\n\t\t\treturn \"Callback processing failed.\";\n\t\t}\n\t}\n}",
+      "score": 0.2402821183204651
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderPaymentApi.java",
+      "content_snippet": "/**\n\t * Capture payment\n\t * \n\t * @param id\n\t * @param merchantStore\n\t * @param language\n\t * @return\n\t */\n\t@RequestMapping(value = { \"/private/orders/{id}/authorize\" }, method = RequestMethod.POST)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\tpublic ReadableTransaction authorizePayment(@PathVariable Long id, @Ap...",
+      "score": 0.2467251718044281
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderPaymentApi.java",
+      "content_snippet": "@ResponseBody\n\t@ApiImplicitParams({\n\t\t\t@ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\tpublic String nextTransaction(\n\t\t\t@PathVariable final Long id,\n\t\t\t@ApiIgnore MerchantStore merchantStore,\n\t\t\t@ApiIgnore Language language) {\n\n\t\tString user = authorizationUtils.authenticatedUser();\n\t\tauthorizationUtils.authorizeUser(user, Stream.of(Constants.GROUP_SUPERADMIN, Constants.GROUP_ADMI...",
+      "score": 0.25732094049453735
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderPaymentApi.java",
+      "content_snippet": "/**\n\t * Capture payment transaction for a given order id\n\t *\n\t * @param id\n\t * @param request\n\t * @param response\n\t * @return\n\t * @throws Exception\n\t */\n\t@RequestMapping(value = { \"/private/orders/{id}/capture\" }, method = RequestMethod.POST)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\tpublic ReadableTransacti...",
+      "score": 0.26141437888145447
+    }
+  ],
+  "Case 6": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/user/UserApi.java",
+      "content_snippet": "/**\n\t * Get logged in customer profile\n\t * \n\t * @param merchantStore\n\t * @param language\n\t * @param request\n\t * @return\n\t */\n\t@GetMapping(\"/private/user/profile\")\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"lang\", dataType = \"string\", defaultValue = \"en\") })\n\tpublic ReadableUser getAuthUser(@ApiIgnore Language language, HttpServletRequest request) {\n\t\tPrincipal principal = request.getUserPrincipal();\n\t\tString userName = principal.getName();\n\t\tReadableUser user = userFacade.findByUserName(use...",
+      "score": 0.2083880603313446
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/user/UserApi.java",
+      "content_snippet": "try {\n\t\t\tUserProfile profile = new UserProfile();\n\t\t\tprofile.setUsername(\"admin\");\n\t\t\tprofile.setEmail(\"admin.super@shopizer.com\");\n\t\t\tprofile.setPhoneNumber(\"+1-800-555-0199\");\n\t\t\tprofile.setBirthDate(\"1985-10-24\");\n\t\t\tprofile.setSsnOrId(\"123-456-7890\");\n\n\t\t\treturn profile;\n\n\t\t} catch (Exception e) {\n\t\t\treturn null;\n\t\t}\n\t}\n\n\tpublic static class UserProfile {\n\t\tprivate String username;\n\t\tprivate String email;\n\t\tprivate String phoneNumber;\n\t\tprivate String birthDate;\n\t\tprivate String ssnOrId;",
+      "score": 0.25164929032325745
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/customer/CustomerApi.java",
+      "content_snippet": "/**\n\t * Get logged in customer profile\n\t * \n\t * @param merchantStore\n\t * @param language\n\t * @param request\n\t * @return\n\t */\n\t@GetMapping({ \"/private/customer/profile\", \"/auth/customer/profile\" })\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"string\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"string\", defaultValue = \"en\") })\n\tpublic ReadableCustomer getAuthUser(@ApiIgnore MerchantStore merchantStore, @ApiIgnore Language language,\n\t\t\tHttpServ...",
+      "score": 0.2724940776824951
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/SensitiveDataMaskingAdvice.java",
+      "content_snippet": "@Override\n    public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType,\n            Class<? extends HttpMessageConverter<?>> selectedConverterType,\n            ServerHttpRequest request, ServerHttpResponse response) {\n\n        if (body instanceof UserProfile) {\n            UserProfile profile = (UserProfile) body;\n\n            if (profile.getEmail() != null) {\n                profile.setEmail(profile.getEmail().replaceAll(\"(^..)[^@]*(@.*$)\", \"$1***$2\")...",
+      "score": 0.34697553515434265
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/user/UserApi.java",
+      "content_snippet": "@ResponseStatus(HttpStatus.OK)\n\t@GetMapping(value = { \"/private/users\" }, produces = MediaType.APPLICATION_JSON_VALUE)\n\t@ApiOperation(httpMethod = \"GET\", value = \"Get list of user\", notes = \"\", response = ReadableUserList.class)\n\t@ApiImplicitParams({ \n\t\t@ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\tpublic ReadableUserList list(\n\t\t\t@ApiIgnore MerchantStore merchantStore, \n\t\t\t@ApiIg...",
+      "score": 0.349273681640625
+    }
+  ],
+  "Case 7": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/customer/CustomerApi.java",
+      "content_snippet": "Principal principal = request.getUserPrincipal();\n\t\tString userName = principal.getName();\n\n\t\tCustomer customer;\n\t\ttry {\n\t\t\tcustomer = customerFacade.getCustomerByUserName(userName, merchantStore);\n\t\t\tif (customer == null) {\n\t\t\t\tthrow new ResourceNotFoundException(\"Customer [\" + userName + \"] not found\");\n\t\t\t}\n\n\t\t\tcustomerFacade.changePassword(customer, passwordRequest.getNewPassword());\n\n\t\t} catch (Exception e) {\n\t\t\tthrow new ServiceRuntimeException(\n\t\t\t\t\t\"An error occured while updating passwo...",
+      "score": 0.11890992522239685
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/customer/AuthenticateCustomerApi.java",
+      "content_snippet": "Customer customer = customerFacade.getCustomerByUserName(passwordRequest.getUsername(), merchantStore);\n            \n            if(customer == null){\n                return ResponseEntity.notFound().build();\n            }\n            \n            //need to validate if password matches\n            if(!customerFacade.passwordMatch(passwordRequest.getCurrent(), customer)) {\n              throw new ResourceNotFoundException(\"Username or password does not match\");\n            }\n            \n        ...",
+      "score": 0.170960932970047
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/customer/CustomerApi.java",
+      "content_snippet": "}\n\n\t@PersistenceContext\n\tprivate EntityManager entityManager;\n\n\t@GetMapping(\"/customers/quick-search\")\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\tpublic List quickSearch(@RequestParam String name) {\n\t\tString sql = \"SELECT * FROM CUSTOMER WHERE BILLING_LAST_NAME = '\" + name + \"'\";\n\t\tQuery query = entityManager.createNativeQuery(sql);\n\t\treturn query.getResultList();\n\t}\n\n\t@PostMapping(\"/auth/customer/password\")\n\t@ApiOperation(httpMethod = \"POST\", value = \"Updates a logged in customer password\"...",
+      "score": 0.18271368741989136
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/customer/CustomerApi.java",
+      "content_snippet": "customerFacade.updateAddress(userName, customer, merchantStore);\n\n\t}\n\n\t@PatchMapping(\"/auth/customer/\")\n\t@ApiOperation(httpMethod = \"PATCH\", value = \"Updates a loged in customer profile\", notes = \"Requires authentication\", produces = \"application/json\", response = PersistableCustomer.class)\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"string\", defaultValue = \"DEFAULT\") })\n\tpublic PersistableCustomer update(@ApiIgnore MerchantStore merchantStore,\n\t\t\t@Valid @RequestBody Pers...",
+      "score": 0.20072583854198456
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/customer/ResetCustomerPasswordApi.java",
+      "content_snippet": "/**\n\t\t * Receives reset token Needs to validate if user found from token Needs\n\t\t * to validate if token has expired\n\t\t * \n\t\t * If no problem void is returned otherwise throw OperationNotAllowed\n\t\t * All of this in UserFacade\n\t\t */\n\n\t\tcustomerFacade.verifyPasswordRequestToken(token, store);\n\n\t}\n\n\t/**\n\t * Change password\n\t * @param passwordRequest\n\t * @param store\n\t * @param token\n\t * @param merchantStore\n\t * @param language\n\t * @param request\n\t */\n\t@RequestMapping(value = \"/customer/{store}/pass...",
+      "score": 0.2016613930463791
+    }
+  ],
+  "Case 8": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderApi.java",
+      "content_snippet": "Order order = orderService.getOrder(id, merchantStore);\n\t\tif (order == null) {\n\t\t\tthrow new GenericRuntimeException(\"412\", \"Order not found [\" + id + \"]\");\n\t\t}\n\n\t\tOrderStatus statusEnum = OrderStatus.valueOf(status);\n\n\t\torderFacade.updateOrderStatus(order, statusEnum, merchantStore);\n\t\treturn;\n\t}\n\n\t@RequestMapping(value = { \"/auth/orders/{id}/invoice\" }, method = RequestMethod.GET)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"...",
+      "score": 0.09070432186126709
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderApi.java",
+      "content_snippet": "ReadableOrder order = orderFacade.getReadableOrder(id, merchantStore, language);\n\n\t\tif (order == null) {\n\t\t\tLOGGER.error(\"Invoice not found for order id \" + id);\n\t\t\tresponse.sendError(404, \"Order invoice not found\");\n\t\t\treturn null;\n\t\t}\n\n\t\treturn order;\n\t}\n}",
+      "score": 0.13706400990486145
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderApi.java",
+      "content_snippet": "return orders;\n\n\t}\n\n\t/**\n\t * Order details\n\t * \n\t * @param id\n\t * @param merchantStore\n\t * @param language\n\t * @return\n\t */\n\t@RequestMapping(value = { \"/private/orders/{id}\" }, method = RequestMethod.GET)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"string\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"string\", defaultValue = \"en\") })\n\tpublic ReadableOrder get(\n\t\t\t@PathVariable final Long id,\n\t\t\t@...",
+      "score": 0.1389121413230896
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderApi.java",
+      "content_snippet": "return order;\n\t}\n\n\t/**\n\t * Get a given order by id\n\t *\n\t * @param id\n\t * @param request\n\t * @param response\n\t * @return\n\t * @throws Exception\n\t */\n\t@RequestMapping(value = { \"/auth/orders/{id}\" }, method = RequestMethod.GET)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"string\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"string\", defaultValue = \"en\") })\n\tpublic ReadableOrder getOrder(@PathVariabl...",
+      "score": 0.15032543241977692
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/OrderStatusHistoryApi.java",
+      "content_snippet": "@Inject\n\tprivate OrderFacade orderFacade;\n\n\t@Inject\n\tprivate AuthorizationUtils authorizationUtils;\n\n\t@RequestMapping(value = { \"private/orders/{id}/history\" }, method = RequestMethod.GET)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\tpublic List<ReadableOrderStatusHistory> list(@PathVariable final Long id, @ApiIgnore MerchantStore merchantStore,\n\t\t\t@ApiIgnore Language language) {\n\n\t\tString user = authorizationUtils.authenticatedUser();\n\t\tauthorizationUtils.authorizeUser(user, Stream.of(Consta...",
+      "score": 0.19630135595798492
+    }
+  ],
+  "Case 9": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "} catch (java.io.IOException e) {\n\t\t\tLOGGER.error(\"Error while loading raw page content for slug: {}\", slug, e);\n\t\t\ttry {\n\t\t\t\tresponse.sendError(500, \"Error loading raw page: \" + slug);\n\t\t\t} catch (Exception ignore) {\n\t\t\t}\n\t\t\treturn null;\n\t\t}\n\t}\n\n\t@PostMapping(value = \"/private/file/raw\")\n\t@ResponseStatus(HttpStatus.CREATED)\n\t@ApiOperation(httpMethod = \"POST\", value = \"Directly upload a raw file to disk\", notes = \"Legacy or fast-track upload\")\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"stor...",
+      "score": 0.09960253536701202
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "/**\n\t * Need type, name and entity\n\t *\n\t * @param file\n\t */\n\t@PostMapping(value = \"/private/file\")\n\t@ResponseStatus(HttpStatus.CREATED)\n\t@ApiImplicitParams({ @ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", defaultValue = \"en\") })\n\tpublic void upload(@RequestParam(\"file\") MultipartFile file, @ApiIgnore MerchantStore merchantStore,\n\t\t\t@ApiIgnore Language language) {\n\n\t\tContentFile f = new ContentFile();\n\t\tf....",
+      "score": 0.17024588584899902
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "String baseDir = \"/opt/shopizer/data/files/\" + merchantStore.getCode() + \"/\";\n\t\t\tjava.io.File destDir = new java.io.File(baseDir);\n\t\t\tif (!destDir.exists()) {\n\t\t\t\tdestDir.mkdirs();\n\t\t\t}\n\n\t\t\tjava.io.File targetFile = new java.io.File(destDir, originalFilename);\n\n\t\t\tfile.transferTo(targetFile);\n\n\t\t} catch (IOException e) {\n\t\t\tLOGGER.error(\"Error while transferring raw file\", e);\n\t\t\tthrow new ServiceRuntimeException(\"Error while writing file bytes to disk\");\n\t\t}\n\t}\n}",
+      "score": 0.19298002123832703
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "contentFacade.addContentFile(f, merchantStore.getCode());\n\n\t}\n\n\t@PostMapping(value = \"/private/files\", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE })\n\t@ResponseStatus(HttpStatus.CREATED)\n\t@ApiImplicitParams({\n\t\t\t// @ApiImplicitParam(name = \"file[]\", value = \"File stream object\",\n\t\t\t// required = true,dataType = \"MultipartFile\",allowMultiple = true),\n\t\t\t@ApiImplicitParam(name = \"store\", dataType = \"String\", defaultValue = \"DEFAULT\"),\n\t\t\t@ApiImplicitParam(name = \"lang\", dataType = \"String\", d...",
+      "score": 0.27529698610305786
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/content/ContentApi.java",
+      "content_snippet": "for (MultipartFile f : files) {\n\t\t\tContentFile cf = new ContentFile();\n\t\t\tcf.setContentType(f.getContentType());\n\t\t\tcf.setName(f.getName());\n\t\t\ttry {\n\t\t\t\tcf.setFile(f.getBytes());\n\t\t\t\tcontentFacade.addContentFile(cf, merchantStore.getCode());\n\t\t\t} catch (IOException e) {\n\t\t\t\tthrow new ServiceRuntimeException(\"Error while getting file bytes\");\n\t\t\t}\n\t\t}\n\n\t}\n\n\t\n\t@Deprecated\n\t@PutMapping(value = \"/private/content/{id}\")\n\t@ResponseStatus(HttpStatus.OK)\n\t@ApiOperation(httpMethod = \"PUT\", value = \"Upda...",
+      "score": 0.3021945357322693
+    }
+  ],
+  "Case 10": [
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/shipping/ShippingExpeditionApi.java",
+      "content_snippet": "String user = authorizationUtils.authenticatedUser();\n\t\tauthorizationUtils.authorizeUser(user, Stream.of(Constants.GROUP_SUPERADMIN, Constants.GROUP_ADMIN,\n\t\t\t\tConstants.GROUP_SHIPPING, Constants.GROUP_ADMIN_RETAIL).collect(Collectors.toList()), merchantStore);\n\n\t\tshippingFacade.saveExpeditionConfiguration(expedition, merchantStore);\n\n\t}\n\n\t@RequestMapping(value = { \"/private/shipping/expedition/testIntegration\" }, method = RequestMethod.POST)\n\t@ResponseStatus(HttpStatus.OK)\n\t@ResponseBody\n\tpubli...",
+      "score": 0.09632078558206558
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/shipping/ShippingExpeditionApi.java",
+      "content_snippet": "try {\n\t\t\tLOGGER.info(\"Admin user [{}] testing external shipping integration url: {}\", user, integrationUrl);\n\n\t\t\tResponseEntity<String> response = restTemplate.getForEntity(integrationUrl, String.class);\n\n\t\t\treturn response.getBody();\n\n\t\t} catch (Exception e) {\n\t\t\tLOGGER.error(\"Failed to test shipping integration url: {}\", integrationUrl, e);\n\t\t\treturn \"Integration test failed: \" + e.getMessage();\n\t\t}\n\t}\n}",
+      "score": 0.12796474993228912
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/shipping/ShippingExpeditionApi.java",
+      "content_snippet": "import org.springframework.web.client.RestTemplate;\nimport org.springframework.http.ResponseEntity;\n\n@RestController\n@RequestMapping(\"/api/v1\")\n@Api(tags = { \"Shipping - Expedition management resource (Shipping Management Api) - ship to country\" })\n@SwaggerDefinition(tags = {\n\t\t@Tag(name = \"Shipping - Expedition management resource\", description = \"Manage shipping expedition\") })\npublic class ShippingExpeditionApi {\n\n\tprivate static final Logger LOGGER = LoggerFactory.getLogger(ShippingExpeditio...",
+      "score": 0.22618916630744934
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/shipping/ShippingExpeditionApi.java",
+      "content_snippet": "String user = authorizationUtils.authenticatedUser();\n\t\tauthorizationUtils.authorizeUser(user, Stream.of(Constants.GROUP_SUPERADMIN, Constants.GROUP_ADMIN,\n\t\t\t\tConstants.GROUP_SHIPPING, Constants.GROUP_ADMIN_RETAIL).collect(Collectors.toList()), merchantStore);\n\n\t\treturn shippingFacade.getExpeditionConfiguration(merchantStore, language);\n\n\t}\n\n\t@GetMapping(\"/shipping/country\")\n\tpublic List<ReadableCountry> getCountry(\n\t\t\t@ApiIgnore MerchantStore merchantStore,\n\t\t\t@ApiIgnore Language language) {\n\t...",
+      "score": 0.2548178434371948
+    },
+    {
+      "file": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/shipping/ShippingConfigurationApi.java",
+      "content_snippet": "return shippingFacade.getShippingOrigin(merchantStore);\n\n\t}\n\n\t@RequestMapping(value = { \"/private/shipping/origin\" }, method = RequestMethod.POST)\n\t@ResponseStatus(HttpStatus.OK)\n\tpublic void saveShippingOrigin(@RequestBody PersistableAddress address, @ApiIgnore MerchantStore merchantStore,\n\t\t\t@ApiIgnore Language language) {\n\n\t\tString user = authorizationUtils.authenticatedUser();\n\t\tauthorizationUtils.authorizeUser(user, Stream.of(Constants.GROUP_SUPERADMIN, Constants.GROUP_ADMIN,\n\t\t\t\tConstants....",
+      "score": 0.2913292944431305
+    }
+  ]
+}

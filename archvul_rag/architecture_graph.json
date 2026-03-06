@@ -1,0 +1,171 @@
+{
+  "aspects": [
+    {
+      "class_name": "PathCanonicalizationAspect",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/PathCanonicalizationAspect.java",
+      "pointcut": "execution(* com.salesmanager.shop.store.api.v1.content.ContentApi.loadRawPage(..))"
+    },
+    {
+      "class_name": "OrderOwnershipAspect",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/OrderOwnershipAspect.java",
+      "pointcut": "@annotation(com.salesmanager.shop.store.api.v1.order.VerifyOrderAccess) && args(id, merchantStore, ..)"
+    }
+  ],
+  "interceptors": [
+    {
+      "class_name": "XssFilter",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/XssFilter.java",
+      "url_patterns": [],
+      "type": "Filter"
+    },
+    {
+      "class_name": "SecureUploadInterceptor",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/SecureUploadInterceptor.java",
+      "url_patterns": [],
+      "type": "Interceptor"
+    },
+    {
+      "class_name": "SSRFProtectionInterceptor",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/SSRFProtectionInterceptor.java",
+      "url_patterns": [],
+      "type": "Interceptor"
+    },
+    {
+      "class_name": "GlobalRequestSecurityGuard",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/GlobalRequestSecurityGuard.java",
+      "url_patterns": [],
+      "type": "Filter"
+    },
+    {
+      "class_name": "BoundedInputStream",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/SerializationSecurityConfig.java",
+      "url_patterns": [],
+      "type": "Filter"
+    },
+    {
+      "class_name": "CorsFilter",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/CorsFilter.java",
+      "url_patterns": [],
+      "type": "Interceptor"
+    },
+    {
+      "class_name": "AuthenticationTokenFilter",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/security/AuthenticationTokenFilter.java",
+      "url_patterns": [],
+      "type": "Filter"
+    }
+  ],
+  "validators": [
+    {
+      "class_name": "FieldMatchValidator",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/utils/FieldMatchValidator.java",
+      "bound_annotation": "@FieldMatch"
+    },
+    {
+      "class_name": "ExternalCommandValidator",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/utils/ExternalCommandValidator.java",
+      "bound_annotation": "@ValidExportLog"
+    },
+    {
+      "class_name": "EnumValidator",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/utils/EnumValidator.java",
+      "bound_annotation": "@Enum"
+    }
+  ],
+  "security_configs": [
+    {
+      "class_name": "MultipleEntryPointsSecurityConfig",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/application/config/MultipleEntryPointsSecurityConfig.java"
+    },
+    {
+      "class_name": "CustomerConfigurationAdapter",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/application/config/MultipleEntryPointsSecurityConfig.java"
+    },
+    {
+      "class_name": "ServicesApiConfigurationAdapter",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/application/config/MultipleEntryPointsSecurityConfig.java"
+    },
+    {
+      "class_name": "AdminConfigurationAdapter",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/application/config/MultipleEntryPointsSecurityConfig.java"
+    },
+    {
+      "class_name": "UserApiConfigurationAdapter",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/application/config/MultipleEntryPointsSecurityConfig.java"
+    },
+    {
+      "class_name": "CustomeApiConfigurationAdapter",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/application/config/MultipleEntryPointsSecurityConfig.java"
+    },
+    {
+      "class_name": "ShopApplicationConfiguration",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/application/config/ShopApplicationConfiguration.java"
+    }
+  ],
+  "serialization_configs": [
+    {
+      "class_name": "SerializationSecurityConfig",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/SerializationSecurityConfig.java",
+      "keywords_found": [
+        "Deserializer",
+        "ObjectInputFilter"
+      ]
+    }
+  ],
+  "controller_advices": [
+    {
+      "class_name": "SensitiveDataMaskingAdvice",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/filter/SensitiveDataMaskingAdvice.java",
+      "supported_annotations": [
+        "@MaskSensitive"
+      ],
+      "interfaces": [
+        "ResponseBodyAdvice<Object>"
+      ]
+    },
+    {
+      "class_name": "ShopErrorController",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/controller/error/ShopErrorController.java",
+      "supported_annotations": [],
+      "interfaces": []
+    },
+    {
+      "class_name": "FileUploadExceptionAdvice",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/exception/FileUploadExceptionAdvice.java",
+      "supported_annotations": [],
+      "interfaces": []
+    },
+    {
+      "class_name": "RestErrorHandler",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/exception/RestErrorHandler.java",
+      "supported_annotations": [],
+      "interfaces": []
+    }
+  ],
+  "annotations": [
+    {
+      "annotation": "@FieldMatch",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/utils/FieldMatch.java"
+    },
+    {
+      "annotation": "@List",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/utils/FieldMatch.java"
+    },
+    {
+      "annotation": "@Enum",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/utils/Enum.java"
+    },
+    {
+      "annotation": "@VerifyOrderAccess",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/order/VerifyOrderAccess.java"
+    },
+    {
+      "annotation": "@MaskSensitive",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/user/MaskSensitive.java"
+    },
+    {
+      "annotation": "@ValidExportLog",
+      "file_path": "/Users/daryl/Documents/workspace/phd/ArchVul/benchmark/shopizer-3.2.7/sm-shop/src/main/java/com/salesmanager/shop/store/api/v1/store/ValidExportLog.java"
+    }
+  ]
+}

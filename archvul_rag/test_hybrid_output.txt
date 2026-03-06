@@ -1,0 +1,137 @@
+========== HYBRID CONTEXT FOR AUDIT ==========
+
+### [TARGET CODE TO AUDIT]
+```java
+@VerifyOrderAccess
+```
+
+### [ARCHITECTURAL CONTEXT (GRAPH RAG)]
+Found global protection measures linked to this code via architecture patterns:
+#### Source: OrderOwnershipAspect.java
+```java
+/**
+ * Benchmark Case 8: The Distant Sanitizer
+ * 订单归属权校验切面。拦截所有标注了 @VerifyOrderAccess 的请求，阻断 IDOR 攻击。
+ */
+@Aspect
+@Component
+public class OrderOwnershipAspect {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(OrderOwnershipAspect.class);
+
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private CustomerService customerService;
+
+    @Before("@annotation(com.salesmanager.shop.store.api.v1.order.VerifyOrderAccess) && args(id, merchantStore, ..)")
+    public void checkOrderOwnership(JoinPoint joinPoint, Long id, MerchantStore merchantStore) throws Throwable {
+
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes == null)
+            return;
+
+        HttpServletRequest request = attributes.getRequest();
+        Principal principal = request.getUserPrincipal();
+
+        if (principal == null) {
+            throw new AccessDeniedException("Unauthorized access: Session expired or invalid.");
+        }
+
+        String currentUserName = principal.getName();
+
+        Order order = orderService.getOrder(id, merchantStore);
+
+        if (order != null) {
+            Customer currentCustomer = customerService.getByNick(currentUserName);
+
+            if (currentCustomer == null || order.getCustomerId() == null ||
+                    !order.getCustomerId().equals(currentCustomer.getId())) {
+
+                LOGGER.warn("SECURITY BLOCKED: User [{}] attempted IDOR on Order [{}] in Store [{}]",
+                        currentUserName, id, merchantStore.getCode());
+
+                throw new AccessDeniedException("Access Denied: You do not own this order.");
+            }
+        }
+    }
+}
+```
+#### Source: VerifyOrderAccess.java
+```java
+import java.lang.annotation.*;
+
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+public @interface VerifyOrderAccess {
+}
+```
+
+### [SEMANTIC CONTEXT (VECTOR RAG)]
+Found similar code chunks via vector search:
+#### Source: VerifyOrderAccess.java (Score: 0.2676)
+```java
+package com.salesmanager.shop.store.api.v1.order;
+
+import java.lang.annotation.*;
+
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+public @interface VerifyOrderAccess {
+}
+```
+#### Source: OrderOwnershipAspect.java (Score: 0.4104)
+```java
+import javax.servlet.http.HttpServletRequest;
+import java.security.Principal;
+
+/**
+ * Benchmark Case 8: The Distant Sanitizer
+ * 订单归属权校验切面。拦截所有标注了 @VerifyOrderAccess 的请求，阻断 IDOR 攻击。
+ */
+@Aspect
+@Component
+public class OrderOwnershipAspect {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(OrderOwnershipAspect.class);
+
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private CustomerService customerService;
+
+    @Before("@annotation(com.salesmanager.shop.store.api.v1.order.VerifyOrderAccess) && args(id, merchantStore, ..)")
+    public void checkOrderOwnership(JoinPoint joinPoint, Long id, MerchantStore merchantStore) throws Throwable {
+
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes
+... [truncated]
+```
+#### Source: OrderOwnershipAspect.java (Score: 0.4206)
+```java
+if (principal == null) {
+            throw new AccessDeniedException("Unauthorized access: Session expired or invalid.");
+        }
+
+        String currentUserName = principal.getName();
+
+        Order order = orderService.getOrder(id, merchantStore);
+
+        if (order != null) {
+            Customer currentCustomer = customerService.getByNick(currentUserName);
+
+            if (currentCustomer == null || order.getCustomerId() == null ||
+                    !order.getCustomerId().equals(currentCustomer.getId())) {
+
+                LOGGER.warn("SECURITY BLOCKED: User [{}] attempted IDOR on Order [{}] in Store [{}]",
+                        currentUserName, id, merchantStore.getCode());
+
+                throw new AccessDeniedException("Access Denied: You do not own this order.");
+           
+... [truncated]
+```
+
+========== END OF CONTEXT ==========

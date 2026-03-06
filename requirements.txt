@@ -1,0 +1,9 @@
+langchain
+faiss-cpu
+langchain-openai
+langchain-community
+tiktoken
+openai
+python-dotenv
+seaborn
+matplotlib
