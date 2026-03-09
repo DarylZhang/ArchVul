@@ -35,7 +35,7 @@ class LLMUtil:
             print(f"DEBUG: JSON parsing failed. raw text: {repr(text)}")
             raise ValueError(f"Failed to parse JSON: {e}")
 
-    def call_chatgpt(self, prompt, model="gpt-4o"):
+    def call_chatgpt(self, prompt, model="gpt-4o", temperature=1.0):
         """Calls ChatGPT and returns a parsed JSON response."""
         try:
             response = self.openai_client.chat.completions.create(
@@ -44,7 +44,8 @@ class LLMUtil:
                     {"role": "system", "content": "You are a senior security researcher. You must respond in valid JSON format only."},
                     {"role": "user", "content": prompt}
                 ],
-                response_format={"type": "json_object"}
+                response_format={"type": "json_object"},
+                temperature=temperature
             )
             return self._extract_json(response.choices[0].message.content)
         except Exception as e:
@@ -52,12 +53,13 @@ class LLMUtil:
             print(f"OpenAI API Error: {error_msg}")
             return {"error": error_msg, "is_vulnerable": None, "explanation": "Failed to call OpenAI API"}
 
-    def call_claude(self, prompt, model="claude-3-haiku-20240307"):
+    def call_claude(self, prompt, model="claude-3-haiku-20240307", temperature=1.0):
         """Calls Claude and returns a parsed JSON response."""
         try:
             response = self.anthropic_client.messages.create(
                 model=model,
                 max_tokens=4096,
+                temperature=temperature,
                 system="You are a senior security researcher. You must respond in valid JSON format only.",
                 messages=[
                     {"role": "user", "content": prompt}

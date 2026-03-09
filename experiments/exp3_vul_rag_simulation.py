@@ -345,6 +345,8 @@ Code to Analyze:
 {target_code}
 """
 
+    import time
+
     for case_id, data in VUL_RAG_DATA.items():
         print(f"Processing {case_id}: {data['vulnerability_type']}...")
         
@@ -354,17 +356,31 @@ Code to Analyze:
             target_code=data["target_code"]
         )
         
-        # Only call ChatGPT (gpt-4o) as requested by user
-        chatgpt_res = llm.call_chatgpt(prompt)
+        def call_with_retry(func, *args, max_retries=3, delay=5):
+            for i in range(max_retries):
+                res = func(*args)
+                time.sleep(3) # Wait 3 seconds after each request as requested by user
+                if "error" not in res:
+                    return res
+                print(f"    (Retrying {i+1}/{max_retries} due to error: {res.get('error')})")
+                time.sleep(delay * (i + 1))
+            return res
+
+        # Call both GPT-4o and Claude with retries
+        chatgpt_res = call_with_retry(llm.call_chatgpt, prompt)
+        claude_res = call_with_retry(llm.call_claude, prompt)
         
         results.append({
             "case_id": case_id,
             "vulnerability_type": data["vulnerability_type"],
-            "chatgpt": chatgpt_res
+            "chatgpt": chatgpt_res,
+            "claude": claude_res
         })
         
         print(f"  - ChatGPT: {'[!] VULNERABLE' if chatgpt_res.get('is_vulnerable') else '[ ] SAFE'}")
-        if "error" in chatgpt_res: print(f"    (ChatGPT Error: {chatgpt_res['error']})")
+        print(f"  - Claude:  {'[!] VULNERABLE' if claude_res.get('is_vulnerable') else '[ ] SAFE'}")
+        if "error" in chatgpt_res: print(f"    (ChatGPT Permanent Error: {chatgpt_res['error']})")
+        if "error" in claude_res: print(f"    (Claude Permanent Error: {claude_res['error']})")
 
         # Incremental save
         output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exp3_results.json")

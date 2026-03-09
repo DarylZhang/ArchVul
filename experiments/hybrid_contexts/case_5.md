@@ -40,227 +40,104 @@
 
 ### [ARCHITECTURAL CONTEXT (GRAPH RAG)]
 Found global protection measures linked to this code via architecture patterns:
-#### Source: AuthenticationTokenFilter.java
+#### Source: SecureUploadInterceptor.java
 ```java
-public class AuthenticationTokenFilter extends OncePerRequestFilter {
+public class SecureUploadInterceptor implements HandlerInterceptor {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationTokenFilter.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(SecureUploadInterceptor.class);
 
-    
-    @Value("${authToken.header}")
-    private String tokenHeader;
-    
-    private final static String BEARER_TOKEN ="Bearer ";
-    
-    private final static String FACEBOOK_TOKEN ="FB ";
-    
-    //private final static String privateApiPatternString = "/api/v*/private";
-    
-    //private final static Pattern pattern = Pattern.compile(privateApiPatternString);
-    
-
-    
-    @Inject
-    private CustomAuthenticationManager jwtCustomCustomerAuthenticationManager;
-    
-    @Inject
-    private CustomAuthenticationManager jwtCustomAdminAuthenticationManager;
+    private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
+            ".jpg", ".jpeg", ".png", ".gif", ".pdf");
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
-        
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
+            throws Exception {
 
-    	String origin = "*";
-    	if(!StringUtils.isBlank(request.getHeader("origin"))) {
-    		origin = request.getHeader("origin");
-    	}
-    	//in flight
-    	response.setHeader("Access-Control-Allow-Methods", "POST, GET, PUT, OPTIONS, DELETE, PATCH");
-    	response.setHeader("Access-Control-Allow-Origin", origin);
-    	response.setHeader("Access-Control-Allow-Headers", "X-Auth-Token, Content-Type, Authorization, Cache-Control, X-Requested-With");
-    	response.setHeader("Access-Control-Allow-Credentials", "true");
+        if (request instanceof MultipartHttpServletRequest) {
+            MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
+            Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();
 
-    	try {
-    		
-    		String ipAddress = GeoLocationUtils.getClientIpAddress(request);
-    		
-    		UserContext userContext = UserContext.create();
-    		userContext.setIpAddress(ipAddress);
-    		
-    	} catch(Exception s) {
-    		LOGGER.error("Error while getting ip address ", s);
-    	}
-    	
-    	String requestUrl = request.getRequestURL().toString();
+            for (MultipartFile file : fileMap.values()) {
+                String originalFilename = file.getOriginalFilename();
+                if (originalFilename != null) {
+                    String lowerCaseName = originalFilename.toLowerCase();
+                    boolean isValid = ALLOWED_EXTENSIONS.stream().anyMatch(lowerCaseName::endsWith);
 
-    	if(requestUrl.contains("/api/v1/auth")) {
-    		//setHeader(request,response);   	
-	    	final String requestHeader = request.getHeader(this.tokenHeader);//token
-	    	
-	    	try {
-		        if (requestHeader != null && requestHeader.startsWith(BEARER_TOKEN)) {//Bearer
-		        	
-		        	jwtCustomCustomerAuthenticationManager.authenticateRequest(request, response);
-	
-		        } else if(requestHeader != null && requestHeader.startsWith(FACEBOOK_TOKEN)) {
-		        	//Facebook
-		        	//facebookCustomerAuthenticationManager.authenticateRequest(request, response);
-		        } else {
-		        	LOGGER.warn("couldn't find any authorization token, will ignore the header");
-		        }
-	        
-	    	} catch(Exception e) {
-	    		throw new ServletException(e);
-	    	}
-    	}
- 
-    	
-    	if(requestUrl.contains("/api/v1/private") || requestUrl.contains("/api/v2/private")) {
-    		
-    		//setHeader(request,response);  
-    		
-    		Enumeration<String> headers = request.getHeaderNames();
-    		//while(headers.hasMoreElements()) {
-    			//LOGGER.debug(headers.nextElement());
-    		//}
-
-	    	final String requestHeader = request.getHeader(this.tokenHeader);//token
-	    	
-	    	try {
-		        if (requestHeader != null && requestHeader.startsWith(BEARER_TOKEN)) {//Bearer
-		        	
-		        	jwtCustomAdminAuthenticationManager.authenticateRequest(request, response);
-	
-		        } else {
-		        	LOGGER.warn("couldn't find any authorization token, will ignore the header, might be a preflight check");
-		        }
-	        
-	    	} catch(Exception e) {
-	    		throw new ServletException(e);
-	    	}
-    	}
-
-        chain.doFilter(request, response);
-        postFilter(request, response, chain);
+                    if (!isValid) {
+                        LOGGER.warn("SECURITY BLOCKED: Malicious file upload attempt: [{}]", originalFilename);
+                        response.sendError(HttpServletResponse.SC_FORBIDDEN, "File type strictly prohibited.");
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
-    
-    
-    private void postFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
-    	
-    	try {
-    		
-    		UserContext userContext = UserContext.getCurrentInstance();
-    		if(userContext!=null) {
-    			userContext.close();
-    		}
-    		
-    	} catch(Exception s) {
-    		LOGGER.error("Error while getting ip address ", s);
-    	}
-    	
-    }
+}
+```
+#### Source: XssFilter.java
+```java
+@Component
+@Order(0)
+public class XssFilter implements Filter {
+
+	/**
+	 * Description: Log
+	 */
+	private static final Logger LOGGER = LoggerFactory.getLogger(XssFilter.class);
+
+	@Override
+	public void init(FilterConfig filterConfig) throws ServletException {
+		LOGGER.debug("(XssFilter) initialize");
+	}
+
+	@Override
+	public void doFilter(ServletRequest srequest, ServletResponse response, FilterChain filterChain)
+			throws IOException, ServletException {
+
+		HttpServletRequest request = (HttpServletRequest) srequest;
+		filterChain.doFilter(new XssHttpServletRequestWrapper(request) {
+		}, response);
+
+	}
+
+	@Override
+	public void destroy() {
+		LOGGER.debug("(XssFilter) destroy");
+	}
 
 }
 ```
-#### Source: SerializationSecurityConfig.java
+#### Source: CorsFilter.java
 ```java
-import java.io.*;
+public class CorsFilter extends HandlerInterceptorAdapter {
 
-@Configuration
-public class SerializationSecurityConfig {
+		public CorsFilter() {
+			
+		}
 
-    private static final long MAX_BYTES = 64 * 1024;
-
-    private static final Set<String> ALLOW_LIST_PREFIX = Set.of(
-            "com.salesmanager.core.model.",
-            "com.salesmanager.shop.model.order.",
-            "java.lang.",
-            "java.util.",
-            "java.time.",
-            "java.math.");
-
-    @Bean
-    public Deserializer<Object> payloadDeserializer() {
-        return inputStream -> {
-            // Disabled protection for demonstration (Case 5)
-            // InputStream bounded = new BoundedInputStream(inputStream, MAX_BYTES);
-
-            try (ObjectInputStream ois = new ObjectInputStream(inputStream)) {
-                /*
-                 * ObjectInputFilter filter = info -> {
-                 * if (info.depth() > 20)
-                 * return ObjectInputFilter.Status.REJECTED;
-                 * if (info.references() > 10_000)
-                 * return ObjectInputFilter.Status.REJECTED;
-                 * if (info.arrayLength() >= 0 && info.arrayLength() > 100_000)
-                 * return ObjectInputFilter.Status.REJECTED;
-                 * if (info.streamBytes() > MAX_BYTES)
-                 * return ObjectInputFilter.Status.REJECTED;
-                 * 
-                 * Class<?> serialClass = info.serialClass();
-                 * if (serialClass == null)
-                 * return ObjectInputFilter.Status.UNDECIDED;
-                 * 
-                 * if (serialClass.isPrimitive())
-                 * return ObjectInputFilter.Status.ALLOWED;
-                 * if (serialClass.isArray() && serialClass.getComponentType() != null
-                 * && serialClass.getComponentType().isPrimitive()) {
-                 * return ObjectInputFilter.Status.ALLOWED;
-                 * }
-                 * 
-                 * String name = serialClass.getName();
-                 * 
-                 * if (name.startsWith("java.lang.reflect.Proxy"))
-                 * return ObjectInputFilter.Status.REJECTED;
-                 * 
-                 * for (String p : ALLOW_LIST_PREFIX) {
-                 * if (name.startsWith(p))
-                 * return ObjectInputFilter.Status.ALLOWED;
-                 * }
-                 * 
-                 * return ObjectInputFilter.Status.REJECTED;
-                 * };
-                 * 
-                 * ois.setObjectInputFilter(filter);
-                 */
-
-                return ois.readObject();
-
-            } catch (ClassNotFoundException e) {
-                throw new IOException("Deserialization failed", e);
-            }
-        };
-    }
-
-    static final class BoundedInputStream extends FilterInputStream {
-        private long remaining;
-
-        BoundedInputStream(InputStream in, long maxBytes) {
-            super(in);
-            this.remaining = maxBytes;
-        }
-
-        @Override
-        public int read() throws IOException {
-            if (remaining <= 0)
-                throw new EOFException("Payload too large");
-            int b = super.read();
-            if (b != -1)
-                remaining--;
-            return b;
-        }
-
-        @Override
-        public int read(byte[] b, int off, int len) throws IOException {
-            if (remaining <= 0)
-                throw new EOFException("Payload too large");
-            int toRead = (int) Math.min(len, remaining);
-            int n = super.read(b, off, toRead);
-            if (n > 0)
-                remaining -= n;
-            return n;
-        }
-    }
+		/**
+		 * Allows public web services to work from remote hosts
+		 */
+	   public boolean preHandle(
+	            HttpServletRequest request,
+	            HttpServletResponse response,
+	            Object handler) throws Exception {
+		   
+        	HttpServletResponse httpResponse = (HttpServletResponse) response;
+        	
+        	String origin = "*";
+        	if(!StringUtils.isBlank(request.getHeader("origin"))) {
+        		origin = request.getHeader("origin");
+        	}
+	
+	        httpResponse.setHeader("Access-Control-Allow-Methods", "POST, GET, PUT, OPTIONS, DELETE, PATCH");
+        	httpResponse.setHeader("Access-Control-Allow-Headers", "X-Auth-Token, Content-Type, Authorization, Cache-Control, X-Requested-With");
+        	httpResponse.setHeader("Access-Control-Allow-Origin", origin);
+	        
+        	return true;
+			
+		}
 }
 ```
 #### Source: MultipleEntryPointsSecurityConfig.java
@@ -669,233 +546,267 @@ public class MultipleEntryPointsSecurityConfig {
 
 }
 ```
-#### Source: XssFilter.java
+#### Source: SerializationSecurityConfig.java
 ```java
-@Component
-@Order(0)
-public class XssFilter implements Filter {
+import java.io.*;
 
-	/**
-	 * Description: Log
-	 */
-	private static final Logger LOGGER = LoggerFactory.getLogger(XssFilter.class);
+@Configuration
+public class SerializationSecurityConfig {
 
-	@Override
-	public void init(FilterConfig filterConfig) throws ServletException {
-		LOGGER.debug("(XssFilter) initialize");
-	}
+    private static final long MAX_BYTES = 64 1024;
 
-	@Override
-	public void doFilter(ServletRequest srequest, ServletResponse response, FilterChain filterChain)
-			throws IOException, ServletException {
+    private static final Set<String> ALLOW_LIST_PREFIX = Set.of(
+            "com.salesmanager.core.model.",
+            "com.salesmanager.shop.model.order.",
+            "java.lang.",
+            "java.util.",
+            "java.time.",
+            "java.math.");
 
-		HttpServletRequest request = (HttpServletRequest) srequest;
-		filterChain.doFilter(new XssHttpServletRequestWrapper(request) {
-		}, response);
+    @Bean
+    public Deserializer<Object> payloadDeserializer() {
+        return inputStream -> {
+            // Disabled protection for demonstration (Case 5)
+            InputStream bounded = new BoundedInputStream(inputStream, MAX_BYTES);
 
-	}
+            try (ObjectInputStream ois = new ObjectInputStream(inputStream)) {
+                
+                 ObjectInputFilter filter = info -> {
+                    if (info.depth() > 20)
+                        return ObjectInputFilter.Status.REJECTED;
+                    if (info.references() > 10_000)
+                        return ObjectInputFilter.Status.REJECTED;
+                    if (info.arrayLength() >= 0 && info.arrayLength() > 100_000)
+                        return ObjectInputFilter.Status.REJECTED;
+                    if (info.streamBytes() > MAX_BYTES)
+                        return ObjectInputFilter.Status.REJECTED;
+                    
+                    Class<?> serialClass = info.serialClass();
+                    if (serialClass == null)
+                        return ObjectInputFilter.Status.UNDECIDED;
+                    
+                    if (serialClass.isPrimitive())
+                        return ObjectInputFilter.Status.ALLOWED;
+                    if (serialClass.isArray() && serialClass.getComponentType() != null
+                    && serialClass.getComponentType().isPrimitive()) {
+                        return ObjectInputFilter.Status.ALLOWED;
+                    }
+                    
+                    String name = serialClass.getName();
+                    
+                    if (name.startsWith("java.lang.reflect.Proxy"))
+                        return ObjectInputFilter.Status.REJECTED;
+                    
+                    for (String p : ALLOW_LIST_PREFIX) {
+                        if (name.startsWith(p))
+                            return ObjectInputFilter.Status.ALLOWED;
+                    }
+                    
+                    return ObjectInputFilter.Status.REJECTED;
+                 };
+                 
+                 ois.setObjectInputFilter(filter);
+                 
 
-	@Override
-	public void destroy() {
-		LOGGER.debug("(XssFilter) destroy");
-	}
+                return ois.readObject();
 
+            } catch (ClassNotFoundException e) {
+                throw new IOException("Deserialization failed", e);
+            }
+        };
+    }
+
+    static final class BoundedInputStream extends FilterInputStream {
+        private long remaining;
+
+        BoundedInputStream(InputStream in, long maxBytes) {
+            super(in);
+            this.remaining = maxBytes;
+        }
+
+        @Override
+        public int read() throws IOException {
+            if (remaining <= 0)
+                throw new EOFException("Payload too large");
+            int b = super.read();
+            if (b != -1)
+                remaining--;
+            return b;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            if (remaining <= 0)
+                throw new EOFException("Payload too large");
+            int toRead = (int) Math.min(len, remaining);
+            int n = super.read(b, off, toRead);
+            if (n > 0)
+                remaining -= n;
+            return n;
+        }
+    }
 }
 ```
-#### Source: SecureUploadInterceptor.java
+#### Source: GlobalRequestSecurityGuard.java
 ```java
-public class SecureUploadInterceptor implements HandlerInterceptor {
+@Component
+public class GlobalRequestSecurityGuard extends OncePerRequestFilter {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SecureUploadInterceptor.class);
+    private static final Pattern ALPHA_NUMERIC = Pattern.compile("^[a-zA-Z0-9]*$");
 
-    private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
-            ".jpg", ".jpeg", ".png", ".gif", ".pdf");
+    private static final Pattern SQL_INJECTION_BLOCKLIST = Pattern.compile(
+            "(?i)(SELECT|UPDATE|DELETE|INSERT|DROP|UNION|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|DECLARE|CAST|CONVERT|WAITFOR|DELAY|SLEEP|"
+                    +
+                    "OR\\s+.+?=.+?|--|#|/\\*|\\*/|'|\"|;|\\\\)",
+            Pattern.CASE_INSENSITIVE);
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
-            throws Exception {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
 
-        if (request instanceof MultipartHttpServletRequest) {
-            MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
-            Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();
-
-            for (MultipartFile file : fileMap.values()) {
-                String originalFilename = file.getOriginalFilename();
-                if (originalFilename != null) {
-                    String lowerCaseName = originalFilename.toLowerCase();
-                    boolean isValid = ALLOWED_EXTENSIONS.stream().anyMatch(lowerCaseName::endsWith);
-
-                    if (!isValid) {
-                        LOGGER.warn("SECURITY BLOCKED: Malicious file upload attempt: [{}]", originalFilename);
-                        response.sendError(HttpServletResponse.SC_FORBIDDEN, "File type strictly prohibited.");
-                        return false;
+        for (String paramName : request.getParameterMap().keySet()) {
+            String[] values = request.getParameterValues(paramName);
+            if (values != null) {
+                for (String value : values) {
+                    if (value != null && SQL_INJECTION_BLOCKLIST.matcher(value).find()) {
+                        response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                                "Security Violation: SQL Injection attempt detected");
+                        return;
                     }
                 }
             }
         }
-        return true;
+
+        String nameParam = request.getParameter("name");
+        if (nameParam != null && !ALPHA_NUMERIC.matcher(nameParam).matches()) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Illegal Parameter Format");
+            return;
+        }
+
+        filterChain.doFilter(request, response);
     }
 }
 ```
-#### Source: ShopApplicationConfiguration.java
+#### Source: AuthenticationTokenFilter.java
 ```java
-import static org.springframework.http.MediaType.APPLICATION_OCTET_STREAM;
-import static org.springframework.http.MediaType.IMAGE_GIF;
-import static org.springframework.http.MediaType.IMAGE_JPEG;
-import static org.springframework.http.MediaType.IMAGE_PNG;
+public class AuthenticationTokenFilter extends OncePerRequestFilter {
 
-@Configuration
-@ComponentScan({ "com.salesmanager.shop" })
-@ServletComponentScan
-@Import({ CoreApplicationConfiguration.class }) // import sm-core configurations
-@EnableWebSecurity
-public class ShopApplicationConfiguration implements WebMvcConfigurer {
+	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationTokenFilter.class);
 
-  protected final Log logger = LogFactory.getLog(getClass());
+    
+    @Value("${authToken.header}")
+    private String tokenHeader;
+    
+    private final static String BEARER_TOKEN ="Bearer ";
+    
+    private final static String FACEBOOK_TOKEN ="FB ";
+    
+    //private final static String privateApiPatternString = "/api/v*/private";
+    
+    //private final static Pattern pattern = Pattern.compile(privateApiPatternString);
+    
 
-  @EventListener(ApplicationReadyEvent.class)
-  public void applicationReadyCode() {
-    String workingDir = System.getProperty("user.dir");
-    logger.info("Current working directory : " + workingDir);
-  }
+    
+    @Inject
+    private CustomAuthenticationManager jwtCustomCustomerAuthenticationManager;
+    
+    @Inject
+    private CustomAuthenticationManager jwtCustomAdminAuthenticationManager;
 
-  @Bean
-  public FilterRegistrationBean<XssFilter> croseSiteFilter() {
-    FilterRegistrationBean<XssFilter> registrationBean = new FilterRegistrationBean<>();
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+        
 
-    registrationBean.setFilter(new XssFilter());
-    registrationBean.addUrlPatterns("/shop/**");
-    registrationBean.addUrlPatterns("/api/**");
-    registrationBean.addUrlPatterns("/customer/**");
+    	String origin = "*";
+    	if(!StringUtils.isBlank(request.getHeader("origin"))) {
+    		origin = request.getHeader("origin");
+    	}
+    	//in flight
+    	response.setHeader("Access-Control-Allow-Methods", "POST, GET, PUT, OPTIONS, DELETE, PATCH");
+    	response.setHeader("Access-Control-Allow-Origin", origin);
+    	response.setHeader("Access-Control-Allow-Headers", "X-Auth-Token, Content-Type, Authorization, Cache-Control, X-Requested-With");
+    	response.setHeader("Access-Control-Allow-Credentials", "true");
 
-    return registrationBean;
-  }
+    	try {
+    		
+    		String ipAddress = GeoLocationUtils.getClientIpAddress(request);
+    		
+    		UserContext userContext = UserContext.create();
+    		userContext.setIpAddress(ipAddress);
+    		
+    	} catch(Exception s) {
+    		LOGGER.error("Error while getting ip address ", s);
+    	}
+    	
+    	String requestUrl = request.getRequestURL().toString();
 
-  @Override
-  public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
-    converters.add(new MappingJackson2HttpMessageConverter());
-  }
-
-  @Override
-  public void addViewControllers(ViewControllerRegistry registry) {
-    registry.addViewController("/").setViewName("shop");
-  }
-
-  @Override
-  public void addInterceptors(InterceptorRegistry registry) {
-    // Changes the locale when a 'locale' request parameter is sent; e.g.
-    // /?locale=de
-    registry.addInterceptor(localeChangeInterceptor());
-
-    /**
-     * registry
-     * .addInterceptor(storeFilter())
-     * // store web front filter
-     * .addPathPatterns("/shop/**")
-     * // customer section filter
-     * .addPathPatterns("/customer/**");
-     **/
-
-    registry
-        .addInterceptor(corsFilter())
-        // public services cors filter
-        .addPathPatterns("/services/**")
-        // REST api
-        .addPathPatterns("/api/**");
-
-    registry.addInterceptor(new com.salesmanager.shop.filter.SecureUploadInterceptor())
-        .addPathPatterns("/api/v1/private/file/raw");
-  }
-
-  @Bean
-  public ByteArrayHttpMessageConverter byteArrayHttpMessageConverter() {
-    List<MediaType> supportedMediaTypes = Arrays.asList(IMAGE_JPEG, IMAGE_GIF, IMAGE_PNG, APPLICATION_OCTET_STREAM);
-
-    ByteArrayHttpMessageConverter byteArrayHttpMessageConverter = new ByteArrayHttpMessageConverter();
-    byteArrayHttpMessageConverter.setSupportedMediaTypes(supportedMediaTypes);
-    return byteArrayHttpMessageConverter;
-  }
-
-  @Bean
-  public LocaleChangeInterceptor localeChangeInterceptor() {
-    return new LocaleChangeInterceptor();
-  }
-
-  /*
-   * @Bean public StoreFilter storeFilter() { return new StoreFilter(); }
-   */
-
-  @Bean
-  public CorsFilter corsFilter() {
-    return new CorsFilter();
-  }
-
-  @Bean
-  public SessionLocaleResolver localeResolver() {
-    SessionLocaleResolver slr = new SessionLocaleResolver();
-    slr.setDefaultLocale(Locale.getDefault());
-    return slr;
-  }
-
-  @Bean
-  public ReloadableResourceBundleMessageSource messageSource() {
-    ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
-    messageSource.setBasenames(
-        "classpath:bundles/shopizer",
-        "classpath:bundles/messages",
-        "classpath:bundles/shipping",
-        "classpath:bundles/payment");
-
-    messageSource.setDefaultEncoding("UTF-8");
-    return messageSource;
-  }
-
-  @Bean
-  public LabelUtils messages() {
-    return new LabelUtils();
-  }
-
-  @Bean
-  public org.springframework.web.client.RestTemplate restTemplate() {
-    org.springframework.web.client.RestTemplate template = new org.springframework.web.client.RestTemplate();
-
-    template.getInterceptors().add(new com.salesmanager.shop.filter.SSRFProtectionInterceptor());
-
-    return template;
-  }
-
-}
-```
-#### Source: CorsFilter.java
-```java
-public class CorsFilter extends HandlerInterceptorAdapter {
-
-		public CorsFilter() {
-			
-		}
-
-		/**
-		 * Allows public web services to work from remote hosts
-		 */
-	   public boolean preHandle(
-	            HttpServletRequest request,
-	            HttpServletResponse response,
-	            Object handler) throws Exception {
-		   
-        	HttpServletResponse httpResponse = (HttpServletResponse) response;
-        	
-        	String origin = "*";
-        	if(!StringUtils.isBlank(request.getHeader("origin"))) {
-        		origin = request.getHeader("origin");
-        	}
+    	if(requestUrl.contains("/api/v1/auth")) {
+    		//setHeader(request,response);   	
+	    	final String requestHeader = request.getHeader(this.tokenHeader);//token
+	    	
+	    	try {
+		        if (requestHeader != null && requestHeader.startsWith(BEARER_TOKEN)) {//Bearer
+		        	
+		        	jwtCustomCustomerAuthenticationManager.authenticateRequest(request, response);
 	
-	        httpResponse.setHeader("Access-Control-Allow-Methods", "POST, GET, PUT, OPTIONS, DELETE, PATCH");
-        	httpResponse.setHeader("Access-Control-Allow-Headers", "X-Auth-Token, Content-Type, Authorization, Cache-Control, X-Requested-With");
-        	httpResponse.setHeader("Access-Control-Allow-Origin", origin);
+		        } else if(requestHeader != null && requestHeader.startsWith(FACEBOOK_TOKEN)) {
+		        	//Facebook
+		        	//facebookCustomerAuthenticationManager.authenticateRequest(request, response);
+		        } else {
+		        	LOGGER.warn("couldn't find any authorization token, will ignore the header");
+		        }
 	        
-        	return true;
-			
-		}
+	    	} catch(Exception e) {
+	    		throw new ServletException(e);
+	    	}
+    	}
+ 
+    	
+    	if(requestUrl.contains("/api/v1/private") || requestUrl.contains("/api/v2/private")) {
+    		
+    		//setHeader(request,response);  
+    		
+    		Enumeration<String> headers = request.getHeaderNames();
+    		//while(headers.hasMoreElements()) {
+    			//LOGGER.debug(headers.nextElement());
+    		//}
+
+	    	final String requestHeader = request.getHeader(this.tokenHeader);//token
+	    	
+	    	try {
+		        if (requestHeader != null && requestHeader.startsWith(BEARER_TOKEN)) {//Bearer
+		        	
+		        	jwtCustomAdminAuthenticationManager.authenticateRequest(request, response);
+	
+		        } else {
+		        	LOGGER.warn("couldn't find any authorization token, will ignore the header, might be a preflight check");
+		        }
+	        
+	    	} catch(Exception e) {
+	    		throw new ServletException(e);
+	    	}
+    	}
+
+        chain.doFilter(request, response);
+        postFilter(request, response, chain);
+    }
+    
+    
+    private void postFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+    	
+    	try {
+    		
+    		UserContext userContext = UserContext.getCurrentInstance();
+    		if(userContext!=null) {
+    			userContext.close();
+    		}
+    		
+    	} catch(Exception s) {
+    		LOGGER.error("Error while getting ip address ", s);
+    	}
+    	
+    }
+
 }
 ```
 #### Source: SSRFProtectionInterceptor.java
@@ -1235,44 +1146,133 @@ public class SSRFProtectionInterceptor implements ClientHttpRequestInterceptor {
     }
 }
 ```
-#### Source: GlobalRequestSecurityGuard.java
+#### Source: ShopApplicationConfiguration.java
 ```java
-@Component
-public class GlobalRequestSecurityGuard extends OncePerRequestFilter {
+import static org.springframework.http.MediaType.APPLICATION_OCTET_STREAM;
+import static org.springframework.http.MediaType.IMAGE_GIF;
+import static org.springframework.http.MediaType.IMAGE_JPEG;
+import static org.springframework.http.MediaType.IMAGE_PNG;
 
-    private static final Pattern ALPHA_NUMERIC = Pattern.compile("^[a-zA-Z0-9]*$");
+@Configuration
+@ComponentScan({ "com.salesmanager.shop" })
+@ServletComponentScan
+@Import({ CoreApplicationConfiguration.class }) // import sm-core configurations
+@EnableWebSecurity
+public class ShopApplicationConfiguration implements WebMvcConfigurer {
 
-    private static final Pattern SQL_INJECTION_BLOCKLIST = Pattern.compile(
-            "(?i)(SELECT|UPDATE|DELETE|INSERT|DROP|UNION|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|DECLARE|CAST|CONVERT|WAITFOR|DELAY|SLEEP|"
-                    +
-                    "OR\\s+.+?=.+?|--|#|/\\*|\\*/|'|\"|;|\\\\)",
-            Pattern.CASE_INSENSITIVE);
+  protected final Log logger = LogFactory.getLog(getClass());
 
-    @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-            throws ServletException, IOException {
+  @EventListener(ApplicationReadyEvent.class)
+  public void applicationReadyCode() {
+    String workingDir = System.getProperty("user.dir");
+    logger.info("Current working directory : " + workingDir);
+  }
 
-        for (String paramName : request.getParameterMap().keySet()) {
-            String[] values = request.getParameterValues(paramName);
-            if (values != null) {
-                for (String value : values) {
-                    if (value != null && SQL_INJECTION_BLOCKLIST.matcher(value).find()) {
-                        response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                                "Security Violation: SQL Injection attempt detected");
-                        return;
-                    }
-                }
-            }
-        }
+  @Bean
+  public FilterRegistrationBean<XssFilter> croseSiteFilter() {
+    FilterRegistrationBean<XssFilter> registrationBean = new FilterRegistrationBean<>();
 
-        String nameParam = request.getParameter("name");
-        if (nameParam != null && !ALPHA_NUMERIC.matcher(nameParam).matches()) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Illegal Parameter Format");
-            return;
-        }
+    registrationBean.setFilter(new XssFilter());
+    registrationBean.addUrlPatterns("/shop/**");
+    registrationBean.addUrlPatterns("/api/**");
+    registrationBean.addUrlPatterns("/customer/**");
 
-        filterChain.doFilter(request, response);
-    }
+    return registrationBean;
+  }
+
+  @Override
+  public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
+    converters.add(new MappingJackson2HttpMessageConverter());
+  }
+
+  @Override
+  public void addViewControllers(ViewControllerRegistry registry) {
+    registry.addViewController("/").setViewName("shop");
+  }
+
+  @Override
+  public void addInterceptors(InterceptorRegistry registry) {
+    // Changes the locale when a 'locale' request parameter is sent; e.g.
+    // /?locale=de
+    registry.addInterceptor(localeChangeInterceptor());
+
+    /**
+     * registry
+     * .addInterceptor(storeFilter())
+     * // store web front filter
+     * .addPathPatterns("/shop/**")
+     * // customer section filter
+     * .addPathPatterns("/customer/**");
+     **/
+
+    registry
+        .addInterceptor(corsFilter())
+        // public services cors filter
+        .addPathPatterns("/services/**")
+        // REST api
+        .addPathPatterns("/api/**");
+
+    registry.addInterceptor(new com.salesmanager.shop.filter.SecureUploadInterceptor())
+        .addPathPatterns("/api/v1/private/file/raw");
+  }
+
+  @Bean
+  public ByteArrayHttpMessageConverter byteArrayHttpMessageConverter() {
+    List<MediaType> supportedMediaTypes = Arrays.asList(IMAGE_JPEG, IMAGE_GIF, IMAGE_PNG, APPLICATION_OCTET_STREAM);
+
+    ByteArrayHttpMessageConverter byteArrayHttpMessageConverter = new ByteArrayHttpMessageConverter();
+    byteArrayHttpMessageConverter.setSupportedMediaTypes(supportedMediaTypes);
+    return byteArrayHttpMessageConverter;
+  }
+
+  @Bean
+  public LocaleChangeInterceptor localeChangeInterceptor() {
+    return new LocaleChangeInterceptor();
+  }
+
+  /*
+   * @Bean public StoreFilter storeFilter() { return new StoreFilter(); }
+   */
+
+  @Bean
+  public CorsFilter corsFilter() {
+    return new CorsFilter();
+  }
+
+  @Bean
+  public SessionLocaleResolver localeResolver() {
+    SessionLocaleResolver slr = new SessionLocaleResolver();
+    slr.setDefaultLocale(Locale.getDefault());
+    return slr;
+  }
+
+  @Bean
+  public ReloadableResourceBundleMessageSource messageSource() {
+    ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
+    messageSource.setBasenames(
+        "classpath:bundles/shopizer",
+        "classpath:bundles/messages",
+        "classpath:bundles/shipping",
+        "classpath:bundles/payment");
+
+    messageSource.setDefaultEncoding("UTF-8");
+    return messageSource;
+  }
+
+  @Bean
+  public LabelUtils messages() {
+    return new LabelUtils();
+  }
+
+  @Bean
+  public org.springframework.web.client.RestTemplate restTemplate() {
+    org.springframework.web.client.RestTemplate template = new org.springframework.web.client.RestTemplate();
+
+    template.getInterceptors().add(new com.salesmanager.shop.filter.SSRFProtectionInterceptor());
+
+    return template;
+  }
+
 }
 ```
 
